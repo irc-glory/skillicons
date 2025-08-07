@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Icons Builder</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --card: #161b22;
+            --text: #c9d1d9;
+            --border: #30363d;
+            --hover: #21262d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .builder {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .builder {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        .icons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 1rem;
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .icon-item:hover {
+            background: var(--hover);
+            border-color: var(--border);
+        }
+
+        .icon-item.selected {
+            background: var(--hover);
+            border-color: var(--border);
+        }
+
+        .icon-item img {
+            width: 48px;
+            height: 48px;
+            opacity: 0;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .icon-item span {
+            font-size: 0.75rem;
+            text-align: center;
+        }
+
+        .controls {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 2rem;
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .control-group select,
+        .control-group input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .output {
+            background: var(--bg);
+            padding: 1rem;
+            border-radius: 6px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            margin-top: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        button {
+            background: #238636;
+            color: white;
+            border: 1px solid rgba(240,246,252,0.1);
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background: #2ea043;
+        }
+
+        .search {
+            margin-bottom: 1rem;
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .loading {
+            cursor: progress;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Skill Icons Builder</h1>
+            <p>An unofficial image builder for <a href="https://skillicons.dev/">skillicons.dev</a></p>
+        </header>
+
+        <div class="builder">
+            <div>
+                <input type="text" 
+                       class="search" 
+                       placeholder="Search icons...">
+                <div class="icons-grid" id="iconsGrid"></div>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label for="theme">Icon Theme</label>
+                    <select id="theme">
+                        <option value="dark">Dark</option>
+                        <option value="light">Light</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="perLine">Icons per line</label>
+                    <input type="number" id="perLine" value="8" min="1" max="50">
+                </div>
+
+                <button onclick="copyToClipboard()">Copy Markdown</button>
+
+                <div class="output" id="output"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const icons = [
+            'ableton', 'activitypub', 'actix', 'adonis', 'ae', 'aiscript', 'alpinejs', 'anaconda', 
+            'androidstudio', 'angular', 'ansible', 'apollo', 'apple', 'appwrite', 'arch', 'arduino', 
+            'astro', 'atom', 'au', 'autocad', 'aws', 'azul', 'azure', 'babel', 'bash', 'bevy', 
+            'bitbucket', 'blender', 'bootstrap', 'bsd', 'bun', 'c', 'cs', 'cpp', 'crystal', 
+            'cassandra', 'clion', 'clojure', 'cloudflare', 'cmake', 'codepen', 'coffeescript', 
+            'css', 'cypress', 'd3', 'dart', 'debian', 'deno', 'devto', 'discord', 'bots', 
+            'discordjs', 'django', 'docker', 'dotnet', 'dynamodb', 'eclipse', 'elasticsearch', 
+            'electron', 'elixir', 'elysia', 'emacs', 'ember', 'emotion', 'express', 'fastapi', 
+            'fediverse', 'figma', 'firebase', 'flask', 'flutter', 'forth', 'fortran', 
+            'gamemakerstudio', 'gatsby', 'gcp', 'git', 'github', 'githubactions', 'gitlab', 
+            'gmail', 'gherkin', 'go', 'gradle', 'godot', 'grafana', 'graphql', 'gtk', 'gulp', 
+            'haskell', 'haxe', 'haxeflixel', 'heroku', 'hibernate', 'html', 'htmx', 'idea', 
+            'ai', 'instagram', 'ipfs', 'java', 'js', 'jenkins', 'jest', 'jquery', 'kafka', 
+            'kali', 'kotlin', 'ktor', 'kubernetes', 'laravel', 'latex', 'less', 'linkedin', 
+            'linux', 'lit', 'lua', 'md', 'mastodon', 'materialui', 'matlab', 'maven', 'mint', 
+            'misskey', 'mongodb', 'mysql', 'neovim', 'nestjs', 'netlify', 'nextjs', 'nginx', 
+            'nim', 'nix', 'nodejs', 'notion', 'npm', 'nuxtjs', 'obsidian', 'ocaml', 'octave', 
+            'opencv', 'openshift', 'openstack', 'p5js', 'perl', 'ps', 'php', 'phpstorm', 'pinia', 
+            'pkl', 'plan9', 'planetscale', 'pnpm', 'postgres', 'postman', 'powershell', 'pr', 
+            'prisma', 'processing', 'prometheus', 'pug', 'pycharm', 'py', 'pytorch', 'qt', 'r', 
+            'rabbitmq', 'rails', 'raspberrypi', 'react', 'reactivex', 'redhat', 'redis', 'redux', 
+            'regex', 'remix', 'replit', 'rider', 'robloxstudio', 'rocket', 'rollupjs', 'ros', 
+            'ruby', 'rust', 'sass', 'spring', 'sqlite', 'stackoverflow', 'styledcomponents', 
+            'sublime', 'supabase', 'scala', 'sklearn', 'selenium', 'sentry', 'sequelize', 
+            'sketchup', 'solidity', 'solidjs', 'svelte', 'svg', 'swift', 'symfony', 'tailwind', 
+            'tauri', 'tensorflow', 'terraform', 'threejs', 'twitter', 'ts', 'ubuntu', 'unity', 
+            'unreal', 'v', 'vala', 'vercel', 'vim', 'visualstudio', 'vite', 'vitest', 'vscode', 
+            'vscodium', 'vue', 'vuetify', 'wasm', 'webflow', 'webpack', 'webstorm', 'windicss', 
+            'windows', 'wordpress', 'workers', 'xd', 'yarn', 'yew', 'zig'
+        ];
+
+        const selectedIcons = new Set();
+
+        function createIconGrid() {
+            const grid = document.getElementById('iconsGrid');
+            grid.innerHTML = '';
+            grid.classList.add('loading');
+
+            const searchTerm = document.querySelector('.search').value.toLowerCase();
+            const theme = document.getElementById('theme').value;
+            const filteredIcons = icons.filter(icon => icon.toLowerCase().includes(searchTerm));
+
+            filteredIcons.forEach(icon => {
+                const item = document.createElement('div');
+                item.className = `icon-item${selectedIcons.has(icon) ? ' selected' : ''}`;
+                item.innerHTML = `
+                    <img src="https://skillicons.dev/icons?i=${icon}&theme=${theme}" alt="${icon}">
+                    <span>${icon}</span>
+                `;
+                item.onclick = () => toggleIcon(icon, item);
+                grid.appendChild(item);
+            });
+
+            Promise.all(Array.from(grid.getElementsByTagName('img')).map(img => {
+                return new Promise((resolve) => {
+                    if (img.complete) resolve();
+                    img.onload = resolve;
+                });
+            })).then(() => {
+                grid.classList.remove('loading');
+            });
+
+            updateOutput();
+        }
+
+        function toggleIcon(icon, element) {
+            if (selectedIcons.has(icon)) {
+                selectedIcons.delete(icon);
+                element.classList.remove('selected');
+            } else {
+                selectedIcons.add(icon);
+                element.classList.add('selected');
+            }
+            updateOutput();
+        }
+
+        function updateOutput() {
+            const perLine = document.getElementById('perLine').value;
+            const theme = document.getElementById('theme').value;
+            const icons = Array.from(selectedIcons).join(',');
+            
+            let url = `https://skillicons.dev/icons?i=${icons}&theme=${theme}`;
+            if (perLine !== '8') url += `&perline=${perLine}`;
+
+            const markdown = `[![My Skills](${url})](https://skillicons.dev)`;
+            document.getElementById('output').textContent = markdown;
+        }
+
+        function copyToClipboard() {
+            const output = document.getElementById('output').textContent;
+            navigator.clipboard.writeText(output);
+            alert('Copied to clipboard!');
+        }
+
+        // Event listeners
+        document.getElementById('theme').addEventListener('change', createIconGrid);
+        document.getElementById('perLine').addEventListener('change', updateOutput);
+        document.querySelector('.search').addEventListener('input', createIconGrid);
+
+        // Initial render
+        createIconGrid();
+    </script>
+</body>
+</html>
